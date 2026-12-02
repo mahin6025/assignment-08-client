@@ -1,10 +1,10 @@
-import Image from "next/image";
+
 import Banner from "@/components/Banner";
 import MissionSection from "@/components/Mission";
 
 import Hero from "@/components/Hero";
-import Se from "@/components/Search";
-import Search from "@/components/Search";
+import SupportSearch from "@/components/Supportsearch";
+
 
 export default function Home() {
   return (
@@ -15,8 +15,7 @@ export default function Home() {
 
       
       <Hero />
-   
- 
+      <SupportSearch />
 
     </div>
   );
