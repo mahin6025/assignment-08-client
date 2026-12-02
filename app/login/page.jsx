@@ -2,13 +2,27 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const router = useRouter();
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    
+    // AuthContext বাদ দেওয়া হয়েছে। এখানে আপনি চাইলে পরে আসল লগইন API কল করতে পারেন।
+    console.log("Login attempt with:", email);
+
+    // সফলভাবে লগইন হলে informations পেজে রিডাইরেক্ট করবে
+    router.push("/informations"); 
+  };
 
   return (
     <div className="w-full flex-1 flex flex-col items-center justify-center px-4 py-10">
-      <div className="relative w-full max-w-[420px] bg-gradient-to-b from-white/90 to-blue-50/80 backdrop-blur-xl rounded-[2rem] p-8 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-white/60">
+      <div className="relative w-full max-w-[420px] bg-gradient-to-b from-white/90 to-blue-50/80 backdrop-blur-xl rounded-[2rem] p-8 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border-2 border-[#186492]/40">
         <button className="absolute top-5 right-5 text-slate-400 hover:text-slate-600 transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M18 6 6 18" /><path d="m6 6 12 12" />
@@ -16,13 +30,7 @@ export default function LoginPage() {
         </button>
 
         <div className="flex flex-col items-center mt-2 mb-6">
-          <Image
-            src="/logo.png"
-            alt="WinterAid Logo"
-            width={80}
-            height={80}
-            className="object-contain mb-2"
-          />
+          <Image src="/logo.png" alt="WinterAid Logo" width={80} height={80} className="object-contain mb-2" />
           <h1 className="text-3xl font-extrabold text-[#186492] tracking-tight">WinterAid</h1>
           <div className="flex items-center w-full max-w-[280px] mt-3 gap-3">
             <div className="h-px bg-blue-200 flex-1"></div>
@@ -36,7 +44,7 @@ export default function LoginPage() {
           <p className="text-sm text-slate-500 font-medium">Login to continue and help those in need.</p>
         </div>
 
-        <form className="space-y-4">
+        <form className="space-y-4" onSubmit={handleLogin}>
           <div className="relative flex items-center">
             <div className="absolute left-4 text-[#186492]">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -46,6 +54,9 @@ export default function LoginPage() {
             <input
               type="email"
               placeholder="Email Address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
               className="w-full pl-12 pr-4 py-3.5 rounded-full bg-white/70 border border-white focus:outline-none focus:ring-2 focus:ring-[#186492]/30 text-slate-700 placeholder-slate-400 font-medium shadow-sm transition-all"
             />
           </div>
@@ -59,13 +70,12 @@ export default function LoginPage() {
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
               className="w-full pl-12 pr-12 py-3.5 rounded-full bg-white/70 border border-white focus:outline-none focus:ring-2 focus:ring-[#186492]/30 text-slate-700 placeholder-slate-400 font-medium shadow-sm transition-all"
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 text-slate-400 hover:text-[#186492] transition-colors"
-            >
+            <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 text-slate-400 hover:text-[#186492] transition-colors">
               {showPassword ? (
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
               ) : (
@@ -74,13 +84,8 @@ export default function LoginPage() {
             </button>
           </div>
 
-          <button
-            type="submit"
-            className="w-full bg-[#0C3A5E] hover:bg-[#092c48] text-white py-3.5 rounded-full font-bold text-[17px] shadow-md transition-colors flex items-center justify-center gap-2 mt-2"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><polyline points="10 17 15 12 10 7" /><line x1="15" x2="3" y1="12" y2="12" />
-            </svg>
+          <button type="submit" className="w-full bg-[#0C3A5E] hover:bg-[#092c48] text-white py-3.5 rounded-full font-bold text-[17px] shadow-md transition-colors flex items-center justify-center gap-2 mt-2">
+            
             Sign In
           </button>
         </form>
@@ -91,10 +96,7 @@ export default function LoginPage() {
           <div className="h-px bg-slate-300/60 flex-1"></div>
         </div>
 
-        <button
-          type="button"
-          className="w-full bg-white/80 hover:bg-white text-slate-700 border border-white py-3.5 rounded-full font-semibold text-[15px] shadow-sm transition-colors flex items-center justify-center gap-3"
-        >
+        <button type="button" className="w-full bg-white/80 hover:bg-white text-slate-700 border border-white py-3.5 rounded-full font-semibold text-[15px] shadow-sm transition-colors flex items-center justify-center gap-3">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="22" height="22">
             <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z" />
             <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z" />

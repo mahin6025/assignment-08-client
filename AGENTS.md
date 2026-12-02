@@ -24,6 +24,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Use the `@/*` alias for root-relative imports (e.g. `@/components/Navbar`).
 
 ## Gotchas
-- Login route is `app/login/page.jsx` (lowercase route path `/login`). `Navbar` links to `/login`; the login page still links to `/register` (no register route present yet). Keep App Router page files as `page.js/jsx/ts/tsx`; `Page.jsx` will not be routed.
+- Routes: `/login` → `app/login/page.jsx`, `/register` → `app/register/page.jsx`; `Navbar` links to `/login`, and the login page’s “Register here” links to `/register`. Keep App Router page files as `page.js/jsx/ts/tsx`; `Page.jsx` will not be routed.
 - `next.config.mjs` enables `experimental.agentFeedback`, `cacheComponents`, `partialPrefetching`, and a Turbopack rule for `*.css` using `@tailwindcss/turbopack`. Preserve these unless the task requires changing them.
 - There is no `src/` directory; add new app code under existing `app/` and `components/` unless restructuring intentionally.
