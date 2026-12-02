@@ -68,13 +68,7 @@ export default function MissionSection() {
       </div>
 
       {/* Optional: Next Section Header (as seen in your image's bottom edge) */}
-      <div className="flex items-center justify-center gap-4 mt-20">
-        <span className="h-px w-12 sm:w-16 bg-blue-200"></span>
-        <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] text-[#0b2d6b] uppercase">
-          Our Services
-        </span>
-        <span className="h-px w-12 sm:w-16 bg-blue-200"></span>
-      </div>
+     
 
     </section>
   );
