@@ -4,28 +4,58 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
+import { authClient } from "../lib/auth-client"; // ✅ ADDED: Import Better Auth Client
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const router = useRouter();
-  const { login } = useAuth(); // ✅ ADDED: Get the login function from Context
+  const { login } = useAuth(); 
 
-  const handleLogin = (e) => {
+  // ✅ CORRECTED: Made async and connected to Better Auth
+  const handleLogin = async (e) => {
     e.preventDefault();
     
-    console.log("Login attempt with:", email);
+    try {
+      // 1. Sign in using Better Auth (This creates the secure session cookie)
+      const { data, error } = await authClient.signIn.email({
+        email: email,
+        password: password,
+      });
 
-    // ✅ ADDED: Mock user data and call the login function
-    const mockUserData = {
-      name: "Winter Aid User",
-      email: email,
-    };
-    login(mockUserData); 
+      // 2. Handle errors (e.g., wrong password)
+      if (error) {
+        alert(error.message || "Invalid email or password");
+        return;
+      }
 
-    // Redirect to home page
-    router.push("/");
+      // 3. Update your custom context so the Navbar changes to Profile
+      login({
+        name: data.user.name || "Winter Aid User",
+        email: data.user.email,
+        image: data.user.image
+      }); 
+
+      // 4. Redirect to home page
+      router.push("/");
+      
+    } catch (err) {
+      console.error("Login error:", err);
+      alert("Something went wrong during login.");
+    }
+  };
+
+  // ✅ ADDED: Function for Google Sign-In
+  const handleGoogleLogin = async () => {
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/", // Where to go after successful login
+      });
+    } catch (err) {
+      console.error("Google login error:", err);
+    }
   };
 
   return (
@@ -103,7 +133,12 @@ export default function LoginPage() {
           <div className="h-px bg-slate-300/60 flex-1"></div>
         </div>
 
-        <button type="button" className="w-full bg-white/80 hover:bg-white text-slate-700 border border-white py-3.5 rounded-full font-semibold text-[15px] shadow-sm transition-colors flex items-center justify-center gap-3">
+        {/* ✅ CORRECTED: Connected the Google button to Better Auth */}
+        <button 
+          type="button" 
+          onClick={handleGoogleLogin}
+          className="w-full bg-white/80 hover:bg-white text-slate-700 border border-white py-3.5 rounded-full font-semibold text-[15px] shadow-sm transition-colors flex items-center justify-center gap-3"
+        >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="22" height="22">
             <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z" />
             <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z" />

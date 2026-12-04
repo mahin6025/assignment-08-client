@@ -2,15 +2,54 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { authClient } from "../lib/auth-client"; // ✅ Path check koro
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
+  
+  // ✅ ADDED: Form states
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [image, setImage] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  // ✅ ADDED: Register handler
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      // Better Auth diye real registration
+      const { data, error } = await authClient.signUp.email({
+        email: email,
+        password: password,
+        name: name,
+        image: image || undefined, // Optional image URL
+      });
+
+      if (error) {
+        alert(error.message || "Registration failed");
+        setIsLoading(false);
+        return;
+      }
+
+      alert("Registration successful! Please login.");
+      router.push("/login"); // Login page e pathiye dao
+      
+    } catch (err) {
+      console.error(err);
+      alert("Something went wrong. Please try again.");
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="w-full flex-1 flex flex-col items-center justify-center px-4 py-8">
       
       {/* Main Card */}
-      {/* এখানে border-2 এবং border-[#186492]/40 যোগ করা হয়েছে ব্লু বর্ডারের জন্য */}
       <div className="relative w-full max-w-[420px] bg-gradient-to-b from-white/90 to-blue-50/80 backdrop-blur-xl rounded-[2.5rem] p-8 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border-2 border-[#186492]/40">
         
         {/* Header / Logo */}
@@ -39,7 +78,8 @@ export default function RegisterPage() {
         </div>
 
         {/* Form */}
-        <form className="space-y-4">
+        {/* ✅ ADDED: onSubmit handler */}
+        <form className="space-y-4" onSubmit={handleRegister}>
           
           {/* Full Name Input */}
           <div className="relative flex items-center">
@@ -51,6 +91,9 @@ export default function RegisterPage() {
             <input
               type="text"
               placeholder="Full Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
               className="w-full pl-12 pr-4 py-3 rounded-2xl bg-white/70 border border-white focus:outline-none focus:ring-2 focus:ring-[#186492]/30 text-slate-700 placeholder-slate-400 font-medium shadow-sm transition-all"
             />
           </div>
@@ -65,6 +108,9 @@ export default function RegisterPage() {
             <input
               type="email"
               placeholder="Email Address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
               className="w-full pl-12 pr-4 py-3 rounded-2xl bg-white/70 border border-white focus:outline-none focus:ring-2 focus:ring-[#186492]/30 text-slate-700 placeholder-slate-400 font-medium shadow-sm transition-all"
             />
           </div>
@@ -79,7 +125,9 @@ export default function RegisterPage() {
               </div>
               <input
                 type="url"
-                placeholder="Profile Picture URL"
+                placeholder="Profile Picture URL (Optional)"
+                value={image}
+                onChange={(e) => setImage(e.target.value)}
                 className="w-full pl-12 pr-4 py-3 rounded-2xl bg-white/70 border border-white focus:outline-none focus:ring-2 focus:ring-[#186492]/30 text-slate-700 placeholder-slate-400 font-medium shadow-sm transition-all"
               />
             </div>
@@ -98,6 +146,9 @@ export default function RegisterPage() {
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
               className="w-full pl-12 pr-12 py-3 rounded-2xl bg-white/70 border border-white focus:outline-none focus:ring-2 focus:ring-[#186492]/30 text-slate-700 placeholder-slate-400 font-medium shadow-sm transition-all"
             />
             <button
@@ -132,12 +183,13 @@ export default function RegisterPage() {
           {/* Register Button */}
           <button
             type="submit"
-            className="w-full bg-[#0C3A5E] hover:bg-[#092c48] text-white py-3.5 rounded-2xl font-bold text-[17px] shadow-md transition-colors flex items-center justify-center gap-2 mt-2"
+            disabled={isLoading}
+            className="w-full bg-[#0C3A5E] hover:bg-[#092c48] text-white py-3.5 rounded-2xl font-bold text-[17px] shadow-md transition-colors flex items-center justify-center gap-2 mt-2 disabled:opacity-50"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>
             </svg>
-            Register
+            {isLoading ? "Registering..." : "Register"}
           </button>
         </form>
 

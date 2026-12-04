@@ -1,33 +1,48 @@
 "use client";
 
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useSyncExternalStore } from 'react';
 
 const AuthContext = createContext();
 
-export function AuthProvider({ children }) {
-  // ✅ FIX: Read localStorage directly inside a lazy initializer function.
-  // This only runs once on the very first render, avoiding the extra render cycle.
-  const [user, setUser] = useState(() => {
-    if (typeof window === 'undefined') return null; // Guard for server-side rendering
-    try {
-      const storedUser = localStorage.getItem('winteraid_user');
-      return storedUser ? JSON.parse(storedUser) : null;
-    } catch (error) {
-      console.error("Failed to parse user from localStorage", error);
-      return null;
-    }
-  });
+// --- External Store Helpers ---
+const subscribe = (callback) => {
+  // Listen for storage events to sync across tabs
+  window.addEventListener('storage', callback);
+  return () => window.removeEventListener('storage', callback);
+};
 
-  // 2. Update state AND localStorage when logging in
+const getSnapshot = () => {
+  try {
+    return localStorage.getItem('winteraid_user');
+  } catch (e) {
+    return null;
+  }
+};
+
+// Server snapshot always returns null to match the initial server render
+const getServerSnapshot = () => null; 
+// -----------------------------
+
+export function AuthProvider({ children }) {
+  // ✅ FIX: useSyncExternalStore reads localStorage directly without causing hydration errors or lint warnings
+  const storedUserString = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot
+  );
+
+  // Derive the user object from the string snapshot
+  const user = storedUserString ? JSON.parse(storedUserString) : null;
+
   const login = (userData) => {
-    setUser(userData);
     localStorage.setItem('winteraid_user', JSON.stringify(userData));
+    // Dispatch a custom event to trigger re-render immediately in the same tab
+    window.dispatchEvent(new Event('storage'));
   };
 
-  // 3. Clear both state and localStorage when logging out
   const logout = () => {
-    setUser(null);
     localStorage.removeItem('winteraid_user');
+    window.dispatchEvent(new Event('storage'));
   };
 
   return (
