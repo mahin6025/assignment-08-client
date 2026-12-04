@@ -1,11 +1,10 @@
 // app/lib/auth.js
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
-// ✅ ১. অ্যাডাপ্টার ইমপোর্টের পাথ ঠিক করা হলো (আলাদা প্যাকেজের বদলে better-auth থেকেই নেওয়া হবে)
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
 
-// ✅ সিঙ্গেলটন প্যাটার্ন: Next.js ডেভেলপমেন্টে হট-রিলোডের সময় যেন বারবার নতুন কানেকশন না তৈরি হয়
+// ✅ সিঙ্গেলটন প্যাটার্ন
 let client;
 let db;
 
@@ -26,10 +25,17 @@ export const auth = betterAuth({
     client: client, 
   }),
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
-  secret: process.env.BETTER_AUTH_SECRET, // ✅ ২. সিক্রেট কি যোগ করা হলো
+  secret: process.env.BETTER_AUTH_SECRET,
+  
+  // ✅ এই অংশটি যোগ করুন
+  trustedOrigins: [
+    "http://localhost:3000",
+    "https://assignment-08-client-three.vercel.app", // আপনার Vercel লাইভ URL
+  ],
+
   emailAndPassword: { 
     enabled: true, 
-    requireEmailVerification: false, // ✅ ইমেইল ভেরিফিকেশন বন্ধ রাখা হলো
+    requireEmailVerification: false,
   },
   socialProviders: {
     google: { 
@@ -43,7 +49,7 @@ export const auth = betterAuth({
   session: {
     cookieCache: {
       enabled: true,
-      maxAge: 7 * 24 * 60 * 60, // 7 দিন
+      maxAge: 7 * 24 * 60 * 60,
     },
   },
 });
