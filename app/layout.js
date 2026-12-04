@@ -1,8 +1,11 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import Navbar from "../components/Navbar"; // ../ ব্যবহার করা হয়েছে
-import Footer from "../components/Footer"; // ../ ব্যবহার করা হয়েছে
-// import { AuthProvider } from "../context/AuthContext"; // ../ ব্যবহার করা হয়েছে
+
+
+
+import Footer from "./components/Footer";
+import Navbar from "./components/Navbar";
+import { AuthProvider } from "./context/AuthContext";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -16,13 +19,19 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-screen bg-cover bg-center bg-no-repeat bg-fixed" style={{ backgroundImage: "url('/bg-image.png')" }}>
-        {/* <AuthProvider> */}
+        
+        {/* 2. Uncommented the AuthProvider wrapper */}
+       <AuthProvider>
+        
           <div className="relative z-10 flex flex-col min-h-screen">
-            <Navbar />
+             <Navbar />
             <main className="grow">{children}</main>
-            <Footer />
+            <Footer />  
+          
           </div>
-        {/* </AuthProvider> */}
+          </AuthProvider>
+       
+        
       </body>
     </html>
   );

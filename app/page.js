@@ -1,21 +1,25 @@
 
-import Banner from "@/components/Banner";
-import MissionSection from "@/components/Mission";
 
-import Hero from "@/components/Hero";
-import SupportSearch from "@/components/Supportsearch";
+import MissionSection from "./components/Mission";
+
+import Hero from "./components/Hero";
+import SupportSearch from "./components/Supportsearch";
+import GallerySection from "./components/Gallery";
+import HeroBanner from "./components/Banner";
 
 
 export default function Home() {
   return (
     <div>
-      <Banner />
+     <HeroBanner />
 
       <MissionSection />
 
       
       <Hero />
+        <GallerySection/>
       <SupportSearch />
+    
 
     </div>
   );

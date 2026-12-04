@@ -1,8 +1,17 @@
+"use client"; // Required for using React hooks and state
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Calendar, ArrowRight, User } from 'lucide-react';
 
+// ✅ CORRECTED: Changed '@/' to relative paths ('../')
+import { useAuth } from '../context/AuthContext'; 
+import ProfileDropdown from './ProfileDropdown'; 
+
 export default function Navbar() {
+  // Get the current user state from your Context
+  const { user } = useAuth(); 
+
   return (
     <nav className="w-full bg-white border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -10,7 +19,6 @@ export default function Navbar() {
           
           {/* LEFT: Logo & Brand Name */}
           <Link href="/" className="flex items-center gap-3">
-            {/* Next.js automatically looks in the public folder for this path */}
             <Image 
               src="/logo.png" 
               alt="WinterAid Logo" 
@@ -36,15 +44,21 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* RIGHT: Login Button */}
+          {/* RIGHT: Conditional Rendering (Profile vs Login) */}
           <div>
-            <Link 
-              href="/login" 
-              className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#0b2d6b] text-white font-medium text-sm hover:bg-[#081f4b] transition-colors"
-            >
-              <User size={18} />
-              <span>Login</span>
-            </Link>
+            {user ? (
+              // If user is logged in, show the Profile Dropdown
+              <ProfileDropdown />
+            ) : (
+              // If user is NOT logged in, show the Login button
+              <Link 
+                href="/login" 
+                className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#0b2d6b] text-white font-medium text-sm hover:bg-[#081f4b] transition-colors"
+              >
+                <User size={18} />
+                <span>Login</span>
+              </Link>
+            )}
           </div>
 
         </div>

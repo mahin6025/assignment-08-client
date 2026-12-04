@@ -3,21 +3,29 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "../context/AuthContext";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const router = useRouter();
+  const { login } = useAuth(); // ✅ ADDED: Get the login function from Context
 
   const handleLogin = (e) => {
     e.preventDefault();
     
-    // AuthContext বাদ দেওয়া হয়েছে। এখানে আপনি চাইলে পরে আসল লগইন API কল করতে পারেন।
     console.log("Login attempt with:", email);
 
-    // সফলভাবে লগইন হলে informations পেজে রিডাইরেক্ট করবে
-    router.push("/informations"); 
+    // ✅ ADDED: Mock user data and call the login function
+    const mockUserData = {
+      name: "Winter Aid User",
+      email: email,
+    };
+    login(mockUserData); 
+
+    // Redirect to home page
+    router.push("/");
   };
 
   return (
@@ -85,7 +93,6 @@ export default function LoginPage() {
           </div>
 
           <button type="submit" className="w-full bg-[#0C3A5E] hover:bg-[#092c48] text-white py-3.5 rounded-full font-bold text-[17px] shadow-md transition-colors flex items-center justify-center gap-2 mt-2">
-            
             Sign In
           </button>
         </form>
