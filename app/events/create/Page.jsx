@@ -5,15 +5,15 @@ import { useAuth } from '@/app/context/AuthContext';
 import { getTokenFromClient } from '@/app/lib/getTokenFromClient';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { toast } from 'sonner'; // ✅ Toast ইমপোর্ট করা হলো
 
 export default function CreateEventPage() {
   const { user } = useAuth();
   const router = useRouter();
   
-  // ✅ নতুন ফিল্ডগুলো স্টেটে যোগ করা হলো
   const [formData, setFormData] = useState({ 
     title: '', 
-    type: 'Relief', // ডিফল্ট ভ্যালু
+    type: 'Relief',
     date: '', 
     location: '', 
     thumbnailUrl: '',
@@ -31,7 +31,6 @@ export default function CreateEventPage() {
     );
   }
 
-  // ✅ কমন চেঞ্জ হ্যান্ডলার
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -45,7 +44,7 @@ export default function CreateEventPage() {
       const token = await getTokenFromClient();
 
       if (!token) {
-        alert("Authentication failed. Please log out and log in again.");
+        toast.error("Authentication failed. Please log out and log in again."); // ✅ alert() এর বদলে toast.error()
         setIsSubmitting(false);
         return; 
       }
@@ -60,16 +59,17 @@ export default function CreateEventPage() {
       });
 
       if (res.ok) {
+        toast.success("Event created successfully! 🎉"); // ✅ সাকসেস মেসেজ
         router.push('/events'); 
         router.refresh(); 
       } else {
         const errorData = await res.json().catch(() => ({})); 
-        alert(`Failed to create event: ${errorData.message || 'Server error'}`);
+        toast.error(errorData.message || 'Failed to create event'); // ✅ এরর মেসেজ
         setIsSubmitting(false); 
       }
     } catch (error) {
       console.error("Submission Error:", error);
-      alert("Something went wrong. Please check your connection and try again.");
+      toast.error("Something went wrong. Please check your connection and try again."); // ✅ নেটওয়ার্ক এরর মেসেজ
       setIsSubmitting(false); 
     }
   };
@@ -84,7 +84,6 @@ export default function CreateEventPage() {
         
         <form onSubmit={handleSubmit} className="space-y-4">
           
-          {/* Event Title */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Event Title</label>
             <input 
@@ -98,7 +97,6 @@ export default function CreateEventPage() {
             />
           </div>
 
-          {/* Event Type */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Event Type</label>
             <select 
@@ -115,7 +113,6 @@ export default function CreateEventPage() {
             </select>
           </div>
 
-          {/* Event Date */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Event Date</label>
             <input 
@@ -128,7 +125,6 @@ export default function CreateEventPage() {
             />
           </div>
 
-          {/* Location */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Location</label>
             <input 
@@ -142,7 +138,6 @@ export default function CreateEventPage() {
             />
           </div>
 
-          {/* Thumbnail Image URL */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Thumbnail Image URL</label>
             <input 
@@ -155,7 +150,6 @@ export default function CreateEventPage() {
             />
           </div>
 
-          {/* Event Description */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Event Description</label>
             <textarea 
@@ -169,7 +163,6 @@ export default function CreateEventPage() {
             />
           </div>
 
-          {/* Email Attachment */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Email Attachment</label>
             <input 

@@ -4,12 +4,12 @@ import { useParams, useRouter } from "next/navigation";
 import { getTokenFromClient } from "@/app/lib/getTokenFromClient";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { toast } from 'sonner'; // ✅ Toast ইমপোর্ট করা হলো
 
 function EditEventForm() {
   const { id } = useParams();
   const router = useRouter();
   
-  // ✅ নতুন ফিল্ডগুলো স্টেটে যোগ করা হলো
   const [eventData, setEventData] = useState({
     title: "",
     type: "Relief", 
@@ -29,7 +29,6 @@ function EditEventForm() {
         const token = await getTokenFromClient(); 
         if (!token) throw new Error("No token found. Please log in.");
 
-        // যেহেতু আমরা GET রাউটটি পাবলিক করেছি, তাই টোকেন ছাড়াও কাজ করবে, তবে টোকেন দিলে সমস্যা নেই
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/events/${id}`, {
           headers: { "Authorization": `Bearer ${token}` }
         });
@@ -42,10 +41,9 @@ function EditEventForm() {
 
         const data = await res.json();
         
-        // ✅ ডেট ফরম্যাট ফিক্স (শুধু YYYY-MM-DD নেওয়ার জন্য)
         let formattedDate = "";
         if (data.date) {
-          formattedDate = data.date.split('T')[0]; // "2026-12-19T00:00:00" থেকে "2026-12-19" নিবে
+          formattedDate = data.date.split('T')[0];
         }
 
         setEventData({
@@ -56,6 +54,7 @@ function EditEventForm() {
       } catch (err) {
         console.error(err);
         setError(err.message);
+        toast.error(err.message || "Failed to load event data."); // ✅ এরর নোটিফিকেশন
       } finally {
         setLoading(false);
       }
@@ -64,7 +63,6 @@ function EditEventForm() {
     if (id) fetchEvent();
   }, [id]);
 
-  // ✅ কমন চেঞ্জ হ্যান্ডলার যোগ করা হলো
   const handleChange = (e) => {
     const { name, value } = e.target;
     setEventData(prev => ({ ...prev, [name]: value }));
@@ -85,19 +83,23 @@ function EditEventForm() {
       });
 
       if (res.ok) {
-        alert("Event updated successfully!");
+        toast.success("Event updated successfully! ✅"); // ✅ সাকসেস নোটিফিকেশন
         router.push("/events/manage"); 
       } else {
         const errData = await res.json();
-        alert(errData.message || "Failed to update event. You might not be the owner.");
+        toast.error(errData.message || "Failed to update event. You might not be the owner."); // ✅ এরর নোটিফিকেশন
       }
     } catch (error) {
       console.error(error);
-      alert("Something went wrong while updating!");
+      toast.error("Something went wrong while updating!"); // ✅ নেটওয়ার্ক এরর নোটিফিকেশন
     }
   };
 
-  if (loading) return <div className="text-center py-20">Loading...</div>;
+  if (loading) return (
+    <div className="flex justify-center items-center py-20">
+      <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#0b2d6b]"></div>
+    </div>
+  );
   if (error) return <div className="text-center py-20 text-red-500 font-bold">{error}</div>;
 
   return (
@@ -111,7 +113,6 @@ function EditEventForm() {
         
         <form onSubmit={handleUpdate} className="space-y-4">
           
-          {/* Title */}
           <div>
             <label className="block text-sm font-medium mb-1">Title</label>
             <input
@@ -123,7 +124,6 @@ function EditEventForm() {
             />
           </div>
 
-          {/* Event Type */}
           <div>
             <label className="block text-sm font-medium mb-1">Event Type</label>
             <select 
@@ -140,7 +140,6 @@ function EditEventForm() {
             </select>
           </div>
 
-          {/* Date */}
           <div>
             <label className="block text-sm font-medium mb-1">Date</label>
             <input
@@ -152,7 +151,6 @@ function EditEventForm() {
             />
           </div>
 
-          {/* Location */}
           <div>
             <label className="block text-sm font-medium mb-1">Location</label>
             <input
@@ -164,7 +162,6 @@ function EditEventForm() {
             />
           </div>
 
-          {/* Thumbnail URL */}
           <div>
             <label className="block text-sm font-medium mb-1">Thumbnail Image URL</label>
             <input
@@ -176,7 +173,6 @@ function EditEventForm() {
             />
           </div>
 
-          {/* Description */}
           <div>
             <label className="block text-sm font-medium mb-1">Description</label>
             <textarea
@@ -188,7 +184,6 @@ function EditEventForm() {
             />
           </div>
 
-          {/* Email Attachment */}
           <div>
             <label className="block text-sm font-medium mb-1">Email Attachment</label>
             <input
@@ -209,7 +204,6 @@ function EditEventForm() {
   );
 }
 
-// Suspense Wrapper
 export default function EditEventPage() {
   return (
     <Suspense fallback={<div className="text-center py-20">Loading page...</div>}>

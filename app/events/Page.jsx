@@ -1,56 +1,86 @@
 "use client";
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Calendar, MapPin, User } from 'lucide-react'; // আইকন ব্যবহারের জন্য
+import { Calendar, MapPin, User, ImageIcon } from 'lucide-react'; // ✅ ImageIcon যোগ করা হলো
+
+// ✅ ডেট ফরম্যাট করার জন্য হেল্পার ফাংশন
+const formatDate = (dateString) => {
+  if (!dateString) return "No Date";
+  return dateString.split('T')[0];
+};
 
 export default function UpcomingEventsPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null); // ✅ এরর হ্যান্ডলিং এর জন্য স্টেট
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/events`)
-      .then(res => {
-        if (!res.ok) throw new Error("Failed to fetch events");
-        return res.json();
-      })
-      .then(data => {
+    const fetchEvents = async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/events`);
+        if (!res.ok) throw new Error("Failed to fetch events. Please try again later.");
+        const data = await res.json();
         setEvents(data);
-        setLoading(false);
-      })
-      .catch(err => {
+      } catch (err) {
         console.error(err);
         setError(err.message);
+      } finally {
         setLoading(false);
-      });
+      }
+    };
+    fetchEvents();
   }, []);
 
-  if (loading) return <div className="text-center py-20 text-[#0b2d6b] font-bold text-xl">Loading events...</div>;
-  if (error) return <div className="text-center py-20 text-red-500 font-bold text-xl">{error}</div>;
+  if (loading) return (
+    <div className="flex justify-center items-center py-20 text-[#0b2d6b] font-bold text-xl">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#0b2d6b] mr-3"></div>
+      Loading events...
+    </div>
+  );
+
+  if (error) return (
+    <div className="text-center py-20">
+      <p className="text-red-500 font-bold text-xl mb-4">{error}</p>
+      <button 
+        onClick={() => window.location.reload()} 
+        className="bg-[#0b2d6b] text-white px-6 py-2 rounded-xl font-semibold hover:bg-blue-900"
+      >
+        Try Again
+      </button>
+    </div>
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-16">
       <h1 className="text-4xl font-extrabold text-[#0b2d6b] text-center mb-10">Upcoming Events</h1>
       
       {events.length === 0 ? (
-        <p className="text-center text-slate-500 text-lg">No events available yet. Check back later!</p>
+        <div className="text-center bg-slate-50 p-10 rounded-2xl border border-slate-200">
+          <p className="text-slate-500 text-lg mb-4">No events available yet. Check back later!</p>
+          <Link href="/events/create" className="bg-[#0b2d6b] text-white px-6 py-2 rounded-xl font-semibold hover:bg-blue-900">
+            Create the First Event
+          </Link>
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {events.map((event) => (
-            <div key={event._id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden">
+            <div key={event._id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden group">
               
               {/* ✅ থাম্বনেইল ইমেজ (যদি থাকে) */}
-              {event.thumbnailUrl ? (
-                <img 
-                  src={event.thumbnailUrl} 
-                  alt={event.title} 
-                  className="w-full h-48 object-cover"
-                />
-              ) : (
-                <div className="w-full h-48 bg-slate-100 flex items-center justify-center text-slate-400">
-                  No Image
-                </div>
-              )}
+              <div className="relative w-full h-48 bg-slate-100 overflow-hidden">
+                {event.thumbnailUrl ? (
+                  <img 
+                    src={event.thumbnailUrl} 
+                    alt={event.title} 
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center text-slate-400">
+                    <ImageIcon size={32} className="mb-2 opacity-50" />
+                    <span className="text-sm">No Image</span>
+                  </div>
+                )}
+              </div>
 
               <div className="p-6 flex flex-col flex-grow">
                 {/* ✅ ইভেন্ট টাইপ ব্যাজ */}
@@ -64,21 +94,20 @@ export default function UpcomingEventsPage() {
                 <p className="text-sm text-slate-600 mb-4 line-clamp-2 flex-grow">{event.description}</p>
                 
                 <div className="text-sm text-slate-500 font-medium space-y-2 mb-6">
-                  {/* ✅ ডেট ফরম্যাট ঠিক করা হলো */}
                   <p className="flex items-center gap-2">
                     <Calendar size={16} className="text-blue-500" /> 
-                    {event.date ? event.date.split('T')[0] : "No Date"}
+                    {formatDate(event.date)}
                   </p>
                   <p className="flex items-center gap-2">
                     <MapPin size={16} className="text-red-500" /> 
-                    {event.location}
+                    <span className="line-clamp-1">{event.location}</span>
                   </p>
                   <p className="flex items-center gap-2 text-xs text-slate-400 mt-2">
                     <User size={14} /> Created by: {event.creatorName}
                   </p>
                 </div>
 
-                {/* ✅ View Event বাটন */}
+                {/* ✅ View Details বাটন */}
                 <div className="mt-auto pt-4 border-t border-slate-100">
                   <Link 
                     href={`/events/${event._id}`} 

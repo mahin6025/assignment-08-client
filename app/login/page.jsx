@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
-import { authClient } from "../lib/auth-client"; // ✅ ADDED: Import Better Auth Client
+import { authClient } from "../lib/auth-client"; 
+import { toast } from 'sonner'; // ✅ Toast ইমপোর্ট করা হলো
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -13,48 +14,44 @@ export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth(); 
 
-  // ✅ CORRECTED: Made async and connected to Better Auth
   const handleLogin = async (e) => {
     e.preventDefault();
     
     try {
-      // 1. Sign in using Better Auth (This creates the secure session cookie)
       const { data, error } = await authClient.signIn.email({
         email: email,
         password: password,
       });
 
-      // 2. Handle errors (e.g., wrong password)
       if (error) {
-        alert(error.message || "Invalid email or password");
+        toast.error(error.message || "Invalid email or password"); // ✅ এরর নোটিফিকেশন
         return;
       }
 
-      // 3. Update your custom context so the Navbar changes to Profile
       login({
         name: data.user.name || "Winter Aid User",
         email: data.user.email,
         image: data.user.image
       }); 
 
-      // 4. Redirect to home page
+      toast.success("Logged in successfully! 🎉"); // ✅ সাকসেস নোটিফিকেশন
       router.push("/");
       
     } catch (err) {
       console.error("Login error:", err);
-      alert("Something went wrong during login.");
+      toast.error("Something went wrong during login."); // ✅ নেটওয়ার্ক এরর নোটিফিকেশন
     }
   };
 
-  // ✅ ADDED: Function for Google Sign-In
   const handleGoogleLogin = async () => {
     try {
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/", // Where to go after successful login
+        callbackURL: "/",
       });
     } catch (err) {
       console.error("Google login error:", err);
+      toast.error("Google sign-in failed. Please try again."); // ✅ এরর নোটিফিকেশন
     }
   };
 
@@ -133,7 +130,6 @@ export default function LoginPage() {
           <div className="h-px bg-slate-300/60 flex-1"></div>
         </div>
 
-        {/* ✅ CORRECTED: Connected the Google button to Better Auth */}
         <button 
           type="button" 
           onClick={handleGoogleLogin}

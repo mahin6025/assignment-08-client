@@ -2,14 +2,16 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { useAuth } from '../context/AuthContext'; // Keep this if you still use your custom context
-// import { authClient } from '@/lib/auth-client'; // Uncomment if using Better Auth directly
+import { useRouter } from 'next/navigation'; // ✅ রাউটার যোগ করা হলো
+import { useAuth } from '../context/AuthContext'; 
+// import { authClient } from '@/lib/auth-client'; // Better Auth সরাসরি ব্যবহার করলে এটি আনকমেন্ট করুন
 import { User, Settings, Plus, List, LogOut } from 'lucide-react';
 
 export default function ProfileDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const { user, logout } = useAuth(); 
   const dropdownRef = useRef(null);
+  const router = useRouter(); // ✅ রাউটার ইনিশিয়ালাইজ
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -26,8 +28,8 @@ export default function ProfileDropdown() {
     { name: 'Edit Profile', icon: <Settings size={16} />, href: '/profile/edit' },
     { name: 'Create Event', icon: <Plus size={16} />, href: '/events/create' },
     { name: 'Manage Events', icon: <List size={16} />, href: '/events/manage' },
-    // ✅ CHANGED: Pointing to the public events page instead of a non-existent /join page
-    { name: 'Join Event', icon: <User size={16} />, href: '/events' }, 
+    // ✅ পরিবর্তন: এখন 'Join Event' ক্লিক করলে শুধু আপনার জয়েন করা ইভেন্টগুলো দেখাবে
+    { name: 'Join Event', icon: <User size={16} />, href: '/events/joined' }, 
   ];
 
   return (
@@ -38,10 +40,10 @@ export default function ProfileDropdown() {
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center justify-center w-11 h-11 rounded-full bg-[#0b2d6b] text-white overflow-hidden hover:bg-[#081f4b] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0b2d6b] transition-all shadow-sm"
       >
-        {/* ✅ CORRECTED: Better Auth uses 'image', so we check both 'image' and 'avatar' */}
-        {user?.image || user?.avatar ? (
+        {/* ✅ Better Auth 'image' ফিল্ড ব্যবহার করে */}
+        {user?.image ? (
           <img 
-            src={user.image || user.avatar} 
+            src={user.image} 
             alt="Profile Avatar" 
             className="w-full h-full object-cover" 
           />
@@ -69,9 +71,14 @@ export default function ProfileDropdown() {
           
           {/* Logout Button */}
           <button 
-            onClick={() => {
-              logout(); // ⚠️ See note below about Better Auth
-              setIsOpen(false);
+            onClick={async () => {
+              try {
+                await logout(); // ✅ async/await ব্যবহার করা হলো
+                setIsOpen(false);
+                router.push('/login'); // ✅ লগআউটের পর লগইন পেজে রিডাইরেক্ট
+              } catch (error) {
+                console.error("Logout failed:", error);
+              }
             }}
             className="flex items-center gap-3 w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors"
           >

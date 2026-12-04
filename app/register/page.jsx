@@ -3,45 +3,43 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { authClient } from "../lib/auth-client"; // ✅ Path check koro
+import { authClient } from "../lib/auth-client"; 
+import { toast } from 'sonner'; // ✅ Toast ইমপোর্ট করা হলো
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
   
-  // ✅ ADDED: Form states
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [image, setImage] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // ✅ ADDED: Register handler
   const handleRegister = async (e) => {
     e.preventDefault();
     setIsLoading(true);
 
     try {
-      // Better Auth diye real registration
       const { data, error } = await authClient.signUp.email({
         email: email,
         password: password,
         name: name,
-        image: image || undefined, // Optional image URL
+        image: image || undefined, 
       });
 
       if (error) {
-        alert(error.message || "Registration failed");
+        toast.error(error.message || "Registration failed"); // ✅ এরর নোটিফিকেশন
         setIsLoading(false);
         return;
       }
 
-      alert("Registration successful! Please login.");
-      router.push("/login"); // Login page e pathiye dao
+      toast.success("Registration successful! Please login. 🎉"); // ✅ সাকসেস নোটিফিকেশন
+      router.push("/login"); 
       
     } catch (err) {
       console.error(err);
-      alert("Something went wrong. Please try again.");
+      toast.error("Something went wrong. Please try again."); // ✅ নেটওয়ার্ক এরর নোটিফিকেশন
       setIsLoading(false);
     }
   };
@@ -49,10 +47,8 @@ export default function RegisterPage() {
   return (
     <div className="w-full flex-1 flex flex-col items-center justify-center px-4 py-8">
       
-      {/* Main Card */}
       <div className="relative w-full max-w-[420px] bg-gradient-to-b from-white/90 to-blue-50/80 backdrop-blur-xl rounded-[2.5rem] p-8 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border-2 border-[#186492]/40">
         
-        {/* Header / Logo */}
         <div className="flex flex-col items-center mb-6">
           <Image
             src="/logo.png"
@@ -63,7 +59,6 @@ export default function RegisterPage() {
           />
           <h1 className="text-3xl font-extrabold text-[#186492] tracking-tight">WinterAid</h1>
           
-          {/* Subtitle with Lines */}
           <div className="flex items-center w-full max-w-[280px] mt-2 gap-3">
             <div className="h-px bg-blue-200 flex-1"></div>
             <span className="text-[13px] text-slate-500 font-medium whitespace-nowrap">Together for a Warmer Winter</span>
@@ -71,17 +66,13 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        {/* Title */}
         <div className="text-center mb-6">
           <h2 className="text-2xl font-bold text-[#0C3A5E] mb-1">Create Your Account</h2>
           <p className="text-sm text-slate-500 font-medium">Join us in spreading warmth this winter.</p>
         </div>
 
-        {/* Form */}
-        {/* ✅ ADDED: onSubmit handler */}
         <form className="space-y-4" onSubmit={handleRegister}>
           
-          {/* Full Name Input */}
           <div className="relative flex items-center">
             <div className="absolute left-4 text-[#186492]">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -98,7 +89,6 @@ export default function RegisterPage() {
             />
           </div>
 
-          {/* Email Input */}
           <div className="relative flex items-center">
             <div className="absolute left-4 text-[#186492]">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -115,7 +105,6 @@ export default function RegisterPage() {
             />
           </div>
 
-          {/* Profile Picture URL Input */}
           <div>
             <div className="relative flex items-center">
               <div className="absolute left-4 text-[#186492]">
@@ -136,7 +125,6 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          {/* Password Input */}
           <div className="relative flex items-center">
             <div className="absolute left-4 text-[#186492]">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -164,7 +152,6 @@ export default function RegisterPage() {
             </button>
           </div>
 
-          {/* Password Requirements Box */}
           <div className="bg-[#E8F0FA]/70 rounded-2xl p-4 text-sm space-y-2 border border-white/50">
             <div className="flex items-center gap-2 text-[#186492]">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
@@ -180,7 +167,6 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* Register Button */}
           <button
             type="submit"
             disabled={isLoading}
@@ -193,14 +179,12 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        {/* Divider */}
         <div className="flex items-center gap-4 my-5">
           <div className="h-px bg-slate-300/60 flex-1"></div>
           <span className="text-xs font-bold text-slate-400 tracking-wider">or</span>
           <div className="h-px bg-slate-300/60 flex-1"></div>
         </div>
 
-        {/* Footer Link */}
         <p className="text-center text-[14px] text-[#0C3A5E] font-medium">
           Already have an account?{" "}
           <Link href="/login" className="text-[#186492] hover:underline font-bold">
