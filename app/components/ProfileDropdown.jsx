@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation'; // ✅ রাউটার যোগ করা হলো
-import { useAuth } from '../context/AuthContext'; 
+import { useAuth } from '@/app/context/AuthContext'; 
 // import { authClient } from '@/lib/auth-client'; // Better Auth সরাসরি ব্যবহার করলে এটি আনকমেন্ট করুন
 import { User, Settings, Plus, List, LogOut } from 'lucide-react';
 

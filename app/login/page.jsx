@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "../context/AuthContext";
-import { authClient } from "../lib/auth-client"; 
+import { useAuth } from "@/app/context/AuthContext";
+import { authClient } from "@/app/lib/auth-client"; 
 import { toast } from 'sonner'; // ✅ Toast ইমপোর্ট করা হলো
 
 export default function LoginPage() {

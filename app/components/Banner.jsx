@@ -1,7 +1,12 @@
+"use client"; // ✅ ক্লায়েন্ট কম্পোনেন্ট হিসেবে ডিক্লেয়ার করা হলো
+
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { useAuth } from '@/app/context/AuthContext'; // ✅ useAuth ইমপোর্ট করা হলো
 
 export default function HeroBanner() {
+  const { user } = useAuth(); // ✅ ইউজার লগইন করা আছে কিনা চেক করা হলো
+
   return (
     <section className="w-full bg-white py-16 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center">
       
@@ -30,14 +35,24 @@ export default function HeroBanner() {
         and make this winter a little warmer.
       </p>
 
-      {/* Button */}
-      <Link 
-        href="/register" 
-        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#0b2d6b] text-white font-semibold text-base hover:bg-[#081f4b] transition-all duration-200 hover:scale-105"
-      >
-        <span>Register Now</span>
-        <ArrowRight size={18} />
-      </Link>
+      {/* ✅ কন্ডিশনাল বাটন: লগইন না থাকলে Register, থাকলে Explore Events */}
+      {!user ? (
+        <Link 
+          href="/register" 
+          className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#0b2d6b] text-white font-semibold text-base hover:bg-[#081f4b] transition-all duration-200 hover:scale-105"
+        >
+          <span>Register Now</span>
+          <ArrowRight size={18} />
+        </Link>
+      ) : (
+        <Link 
+          href="/events" 
+          className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#0b2d6b] text-white font-semibold text-base hover:bg-[#081f4b] transition-all duration-200 hover:scale-105"
+        >
+          <span>Explore Events</span>
+          <ArrowRight size={18} />
+        </Link>
+      )}
 
     </section>
   );

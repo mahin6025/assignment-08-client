@@ -1,8 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-import Footer from "./components/Footer";
-import Navbar from "./components/Navbar";
+import Footer from "@/app/components/Footer";
+import Navbar from "@/app/components/Navbar";
 import { AuthProvider } from "./context/AuthContext";
 import { Toaster } from "sonner"; // ✅ Toaster ইমপোর্ট করুন
 

@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { Calendar, ArrowRight, User } from 'lucide-react';
 
 // ✅ CORRECTED: Changed '@/' to relative paths ('../')
-import { useAuth } from '../context/AuthContext'; 
-import ProfileDropdown from './ProfileDropdown'; 
+import { useAuth } from '@/app/context/AuthContext'; 
+import ProfileDropdown from '@/app/components/ProfileDropdown'; 
 
 export default function Navbar() {
   // Get the current user state from your Context

@@ -1,11 +1,11 @@
 
 
-import MissionSection from "./components/Mission";
+import MissionSection from "@/app/components/Mission";
 
-import Hero from "./components/Hero";
-import SupportSearch from "./components/Supportsearch";
-import GallerySection from "./components/Gallery";
-import HeroBanner from "./components/Banner";
+import Hero from "@/app/components/Hero";
+import SupportSearch from "@/app/components/Supportsearch";
+import GallerySection from "@/app/components/Gallery";
+import HeroBanner from "@/app/components/Banner";
 
 
 export default function Home() {
