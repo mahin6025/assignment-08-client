@@ -24,12 +24,12 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client: client, 
   }),
-  baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+  baseURL: process.env.BETTER_AUTH_URL || "https://assignment-08-client-six.vercel.app",
   secret: process.env.BETTER_AUTH_SECRET,
   
   // ✅ trustedOrigins ঠিক করা হলো (ওয়াইল্ডকার্ড বাদ দিয়ে ডাইনামিক URL)
   trustedOrigins: [
- "http://localhost:3000", // ✅ লোকালহোস্ট
+ "https://assignment-08-client-six.vercel.app", // ✅ মূল লাইভ URL
 ],
 
   emailAndPassword: { 
