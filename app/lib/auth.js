@@ -29,12 +29,10 @@ export const auth = betterAuth({
   
   // ✅ trustedOrigins ঠিক করা হলো (ওয়াইল্ডকার্ড বাদ দিয়ে ডাইনামিক URL)
   trustedOrigins: [
-    "http://localhost:3000",
-    "https://assignment-08-client-three.vercel.app", // আপনার মূল লাইভ URL
-    // Vercel-এর প্রিভিউ লিংকগুলো অটোমেটিক্যালি হ্যান্ডেল করার জন্য
-    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
-    process.env.NEXT_PUBLIC_VERCEL_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` : null,
-  ].filter(Boolean), // null ভ্যালুগুলো বাদ দেওয়ার জন্য
+  "http://localhost:3000",
+  "https://assignment-08-client-three.vercel.app", // আপনার মূল লাইভ URL
+  "https://assignment-08-client-ikb7j5111-m-abba.vercel.app", // আপনার বর্তমান প্রিভিউ লিংক (যদি প্রয়োজন হয়)
+],
 
   emailAndPassword: { 
     enabled: true, 
