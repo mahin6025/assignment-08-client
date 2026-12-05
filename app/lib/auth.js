@@ -26,18 +26,23 @@ export const auth = betterAuth({
   }),
  
   secret: process.env.BETTER_AUTH_SECRET,
+
   
  
   emailAndPassword: { 
     enabled: true, 
     requireEmailVerification: false,
   },
-  socialProviders: {
-    google: { 
-      clientId: process.env.GOOGLE_CLIENT_ID, 
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET, 
-    }, 
-  },
+
+ socialProviders: {
+        github: { 
+            clientId: process.env.GITHUB_CLIENT_ID , 
+            clientSecret: process.env.GITHUB_CLIENT_SECRET , 
+        }, 
+    },
+    logger: {
+  level: "debug",
+},
   plugins: [
     jwt()
   ],

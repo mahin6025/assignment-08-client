@@ -2,7 +2,8 @@ import { jwtClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react"
 export const authClient = createAuthClient({
     /** The base URL of the server (optional if you're using the same domain) */
-     baseURL: "https://assignment-08-client-six.vercel.app",
+     baseURL: process.env.BETTER_AUTH_URL, // ✅ Environment variable ব্যবহার করা হলো",
+
     plugins: [jwtClient()],
 
 })

@@ -1,40 +1,33 @@
-import Link from 'next/link';
-import { Shirt, HeartHandshake, Users, Share2, ArrowRight } from 'lucide-react';
+import { Shirt, HeartHandshake, Users, Share2 } from 'lucide-react'; // ✅ ArrowRight সরানো হলো
 
 export default function ServicesSection() {
   const services = [
     {
-      // Added fill="currentColor" and adjusted strokeWidth to make it solid
       icon: <Shirt size={40} strokeWidth={2} fill="currentColor" />,
       title: "Winter Clothing Distribution",
       description: "Donate clothes and blankets to those in need.",
-      btnText: "Learn More",
-      href: "/clothing",
+      btnText: "Stand With Us", // ✅ নতুন নাম
       isActive: true, 
     },
     {
-      // Changed to HeartHandshake for a better filled icon
       icon: <HeartHandshake size={40} strokeWidth={2} fill="currentColor" />,
       title: "Make a Donation",
       description: "Contribute to our winter relief fund.",
-      btnText: "Discover More",
-      href: "/discover-more",
+      btnText: "Make a Difference", // ✅ নতুন নাম
       isActive: false,
     },
     {
       icon: <Users size={40} strokeWidth={2} fill="currentColor" />,
       title: "Volunteer With Us",
       description: "Spend your time for a good cause.",
-      btnText: "Explore More",
-      href: "/explore-more",
+      btnText: "Be Our Partner", // ✅ নতুন নাম
       isActive: false,
     },
     {
       icon: <Share2 size={40} strokeWidth={2} fill="currentColor" />,
       title: "Spread the Word",
       description: "Help us reach more people.",
-      btnText: "Share",
-      href: "/share",
+      btnText: "Lend Us a Hand", // ✅ নতুন নাম
       isActive: false,
     }
   ];
@@ -63,12 +56,11 @@ export default function ServicesSection() {
             key={index} 
             className={`flex flex-col items-center text-center p-7 rounded-2xl transition-all duration-300 ${
               service.isActive 
-                // Used standard Tailwind blue-50 for background and blue-300 for border (much more visible)
                 ? 'bg-blue-50 border-2 border-blue-300 shadow-sm' 
                 : 'bg-white border-2 border-slate-100 hover:border-slate-300'
             }`}
           >
-            {/* Icon - made the blue slightly darker (#1d4ed8) for better contrast */}
+            {/* Icon */}
             <div className="text-[#1d4ed8] mb-4">
               {service.icon}
             </div>
@@ -78,19 +70,18 @@ export default function ServicesSection() {
               {service.title}
             </h3>
             
-            {/* Description - changed from slate-500 to slate-600 for slightly darker text */}
+            {/* Description */}
             <p className="text-sm text-slate-600 leading-relaxed mb-6 grow px-2">
               {service.description}
             </p>
             
-            {/* Button */}
-            <Link 
-              href={service.href}
-              className="inline-flex items-center justify-center gap-1.5 px-6 py-2 rounded-full border-2 border-[#0b2d6b] text-[#0b2d6b] font-semibold text-sm hover:bg-[#0b2d6b] hover:text-white transition-colors duration-200 w-full sm:w-auto"
+            {/* ✅ Button (লিংক বা অ্যারো ছাড়া) */}
+            <button 
+              type="button"
+              className="inline-flex items-center justify-center px-6 py-2 rounded-full border-2 border-[#0b2d6b] text-[#0b2d6b] font-semibold text-sm hover:bg-[#0b2d6b] hover:text-white transition-colors duration-200 w-full sm:w-auto"
             >
               <span>{service.btnText}</span>
-              <ArrowRight size={16} />
-            </Link>
+            </button>
           </div>
         ))}
       </div>

@@ -114,16 +114,17 @@ export default function CreateEventPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Event Date</label>
-            <input 
-              type="date" 
-              name="date" 
-              value={formData.date} 
-              required 
-              className="w-full p-3 border rounded-xl outline-none focus:border-blue-500" 
-              onChange={handleChange} 
-            />
-          </div>
+  <label className="block text-sm font-medium text-slate-700 mb-1">Event Date</label>
+  <input 
+    type="date" 
+    name="date" 
+    value={formData.date} 
+    required 
+    min={new Date().toLocaleDateString('en-CA')} // ✅ আজকের তারিখ (YYYY-MM-DD ফরম্যাটে)
+    className="w-full p-3 border rounded-xl outline-none focus:border-blue-500" 
+    onChange={handleChange} 
+  />
+</div>
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Location</label>

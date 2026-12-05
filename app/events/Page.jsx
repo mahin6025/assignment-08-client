@@ -1,7 +1,10 @@
 "use client";
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Calendar, MapPin, User, ImageIcon } from 'lucide-react'; // ✅ ImageIcon যোগ করা হলো
+import { useRouter } from 'next/navigation'; // ✅ রিডাইরেক্টের জন্য
+import { useAuth } from '@/app/context/AuthContext'; // ✅ ইউজার স্টেটের জন্য
+import { Calendar, MapPin, User, ImageIcon } from 'lucide-react';
+import { toast } from 'sonner'; // ✅ নোটিফিকেশনের জন্য
 
 // ✅ ডেট ফরম্যাট করার জন্য হেল্পার ফাংশন
 const formatDate = (dateString) => {
@@ -13,6 +16,9 @@ export default function UpcomingEventsPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  
+  const { user } = useAuth(); // ✅ ইউজার লগইন স্টেট
+  const router = useRouter(); // ✅ রাউটার
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -30,6 +36,16 @@ export default function UpcomingEventsPage() {
     };
     fetchEvents();
   }, []);
+
+  // ✅ ক্লিক হ্যান্ডলার: লগইন না থাকলে রিডাইরেক্ট
+  const handleViewDetails = (eventId) => {
+    if (!user) {
+      toast.error("Please log in to view event details."); // নোটিফিকেশন
+      router.push("/login"); // লগইন পেজে পাঠিয়ে দাও
+      return;
+    }
+    router.push(`/events/${eventId}`); // লগইন থাকলে ডিটেইলস পেজে যাবে
+  };
 
   if (loading) return (
     <div className="flex justify-center items-center py-20 text-[#0b2d6b] font-bold text-xl">
@@ -66,7 +82,6 @@ export default function UpcomingEventsPage() {
           {events.map((event) => (
             <div key={event._id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden group">
               
-              {/* ✅ থাম্বনেইল ইমেজ (যদি থাকে) */}
               <div className="relative w-full h-48 bg-slate-100 overflow-hidden">
                 {event.thumbnailUrl ? (
                   <img 
@@ -83,7 +98,6 @@ export default function UpcomingEventsPage() {
               </div>
 
               <div className="p-6 flex flex-col flex-grow">
-                {/* ✅ ইভেন্ট টাইপ ব্যাজ */}
                 <div className="mb-3">
                   <span className="bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1 rounded-full border border-blue-100">
                     {event.type || "Event"}
@@ -107,14 +121,14 @@ export default function UpcomingEventsPage() {
                   </p>
                 </div>
 
-                {/* ✅ View Details বাটন */}
+                {/* ✅ View Details বাটনটি এখন onClick সহ button */}
                 <div className="mt-auto pt-4 border-t border-slate-100">
-                  <Link 
-                    href={`/events/${event._id}`} 
+                  <button 
+                    onClick={() => handleViewDetails(event._id)}
                     className="block text-center w-full bg-[#0b2d6b] text-white py-2.5 rounded-xl font-semibold hover:bg-blue-900 transition-colors"
                   >
                     View Details
-                  </Link>
+                  </button>
                 </div>
               </div>
             </div>
