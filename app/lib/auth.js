@@ -29,9 +29,7 @@ export const auth = betterAuth({
   
   // ✅ trustedOrigins ঠিক করা হলো (ওয়াইল্ডকার্ড বাদ দিয়ে ডাইনামিক URL)
   trustedOrigins: [
-  "http://localhost:3000",
-  "https://assignment-08-client-three.vercel.app", // আপনার মূল লাইভ URL
-  "https://assignment-08-client-ikb7j5111-m-abba.vercel.app", // আপনার বর্তমান প্রিভিউ লিংক (যদি প্রয়োজন হয়)
+ "http://localhost:3000", // ✅ লোকালহোস্ট
 ],
 
   emailAndPassword: { 
